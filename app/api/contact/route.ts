@@ -4,7 +4,11 @@ import nodemailer from "nodemailer";
 
 export async function POST(request: Request) {
   try {
-    const { name, email, subject, message } = await request.json();
+    const body = await request.json();
+    const name = String(body.name ?? "").trim();
+    const email = String(body.email ?? "").replace(/[\r\n]/g, "").trim();
+    const subject = String(body.subject ?? "").replace(/[\r\n]/g, " ").trim();
+    const message = String(body.message ?? "").trim();
 
     if (!name || !email || !subject || !message) {
       return NextResponse.json(
@@ -13,28 +17,41 @@ export async function POST(request: Request) {
       );
     }
 
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASSWORD?.replace(/\s/g, "");
+    const to = process.env.CONTACT_EMAIL;
+    const host = process.env.SMTP_HOST;
+    const port = Number(process.env.SMTP_PORT);
+
+    if (!user || !pass || !to || !host || !port) {
+      return NextResponse.json(
+        { success: false, message: "L'envoi d'e-mails n'est pas configuré." },
+        { status: 500 }
+      );
+    }
+
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT),
-      secure: true,
+      host,
+      port,
+      secure: port === 465,
       auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASSWORD,
+        user,
+        pass,
       },
     });
 
-    await transporter.sendMail({
-      from: `"Formulaire de contact" <${process.env.SMTP_USER}>`,
-      to: process.env.CONTACT_EMAIL,
-      replyTo: email,
-      subject: `Nouveau message : ${subject}`,
-      text: `
-Nom : ${name}
-Email : ${email}
+    const senderName = name.replace(/["<>]/g, "");
 
-Message :
-${message}
-      `,
+    await transporter.sendMail({
+      from: `"${senderName}" <${email}>`,
+      to,
+      replyTo: email,
+      envelope: {
+        from: user,
+        to,
+      },
+      subject,
+      text: `Nom : ${name}\nAdresse e-mail : ${email}\n\nMessage :\n${message}`,
     });
 
     return NextResponse.json({
