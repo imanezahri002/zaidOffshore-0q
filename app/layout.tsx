@@ -7,11 +7,11 @@ const fontBody = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-body'
 const fontHeading = Sora({ subsets: ['latin'], variable: '--font-heading', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'ZAIDOFFSHORING | Solutions maritimes et offshore',
-  description: 'ZAIDOFFSHORING accompagne vos projets d’installation nautique et d’interventions sur les structures immergées.',
+  title: 'PROTRASUB | Solutions maritimes et offshore',
+  description: 'PROTRASUB accompagne vos projets d’installation nautique et d’interventions sur les structures immergées.',
   generator: 'v0.app',
   openGraph: {
-    title: 'ZAIDOFFSHORING | Solutions maritimes et offshore',
+    title: 'PROTRASUB | Solutions maritimes et offshore',
     description: 'Des solutions maritimes adaptées à vos projets nautiques et offshore.',
     type: 'website',
   },
